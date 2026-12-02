@@ -19,6 +19,22 @@
       }
     },
     {
+      "name": "Test Connection",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/test-connection",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "test-connection"
+          ]
+        }
+      }
+    },
+    {
       "name": "Situations",
       "item": [
         {
