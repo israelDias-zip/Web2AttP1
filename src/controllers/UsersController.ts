@@ -2,6 +2,7 @@ import express, {Request, Response} from 'express';
 import * as yup from 'yup';
 import { Not } from 'typeorm';
 import bcrypt from 'bcryptjs';
+import { verifyToken } from '../middlewares/authMiddleware';
 import { User } from '../entity/Users';
 import { Situation } from '../entity/Situations';
 import { AppDataSource } from '../data-source';
@@ -10,7 +11,8 @@ import { PaginationService } from '../services/paginationService';
 const router = express.Router();
 
 //Criar a lista
-router.get("/users", async(req: Request, res: Response) => {
+//Rota restrita: só lista os usuários se o token for válido
+router.get("/users", verifyToken, async(req: Request, res: Response) => {
   try {
     const userRepository = AppDataSource.getRepository(User);
 
