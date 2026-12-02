@@ -76,6 +76,9 @@ router.post("/users", async (req: Request, res: Response) => {
       email: yup.string()
         .required("O campo e-mail é obrigatório!")
         .email("O campo e-mail deve ser um e-mail válido!"),
+      password: yup.string()
+        .required("O campo senha é obrigatório!")
+        .min(6, "O campo senha deve ter no mínimo 6 caracteres!"),
       situationId: yup.number()
         .typeError("O campo situação deve ser um número!")
         .required("O campo situação é obrigatório!")
@@ -111,6 +114,7 @@ router.post("/users", async (req: Request, res: Response) => {
     const user = userRepository.create({
       name: data.name,
       email: data.email,
+      password: data.password,
       situation: situation,
     });
     await userRepository.save(user);
@@ -148,6 +152,8 @@ router.put("/users/:id", async(req: Request, res: Response) => {
         .min(3, "O campo nome deve ter no mínimo 3 caracteres!"),
       email: yup.string()
         .email("O campo e-mail deve ser um e-mail válido!"),
+      password: yup.string()
+        .min(6, "O campo senha deve ter no mínimo 6 caracteres!"),
       situationId: yup.number()
         .typeError("O campo situação deve ser um número!")
         .integer("O campo situação deve ser um número inteiro!")
@@ -199,7 +205,7 @@ router.put("/users/:id", async(req: Request, res: Response) => {
     }
 
     // Atualizar os dados do usuário
-    userRepository.merge(user, { name: data.name, email: data.email });
+    userRepository.merge(user, { name: data.name, email: data.email, password: data.password });
 
     //salvar as alterações no banco de dados
     const updatedUser = await userRepository.save(user);

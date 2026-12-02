@@ -27,10 +27,10 @@ export default class CreateUserSeeds {
     }
 
     const usersData = [
-      { name: 'Israel', email: 'israel@email.com', situation: ativo },
-      { name: 'Maria', email: 'maria@email.com', situation: ativo },
-      { name: 'João', email: 'joao@email.com', situation: inativo },
-      { name: 'Ana', email: 'ana@email.com', situation: pendente },
+      { name: 'Israel', email: 'israel@email.com', password: 'israel123', situation: ativo },
+      { name: 'Maria', email: 'maria@email.com', password: 'maria123', situation: ativo },
+      { name: 'João', email: 'joao@email.com', password: 'joao123', situation: inativo },
+      { name: 'Ana', email: 'ana@email.com', password: 'ana12345', situation: pendente },
     ];
 
     await userRepository.save(usersData);

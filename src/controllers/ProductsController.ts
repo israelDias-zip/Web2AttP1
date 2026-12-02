@@ -1,5 +1,7 @@
 import express, {Request, Response} from 'express';
 import * as yup from 'yup';
+import slugify from 'slugify';
+import { Not } from 'typeorm';
 import { Product } from '../entity/Products';
 import { ProductSituation } from '../entity/ProductSituations';
 import { ProductCategory } from '../entity/ProductCategories';
@@ -72,7 +74,12 @@ router.post("/products", async (req: Request, res: Response) => {
     const schema = yup.object({
       name: yup.string()
         .required("O campo nome é obrigatório!")
-        .min(3, "O campo nome deve ter no mínimo 3 caracteres!"),
+        .min(3, "O campo nome deve ter no mínimo 3 caracteres!")
+        .max(255, "O campo nome deve ter no máximo 255 caracteres!"),
+      //Se o slug não for enviado ele é gerado a partir do nome
+      slug: yup.string()
+        .min(3, "O campo slug deve ter no mínimo 3 caracteres!")
+        .max(255, "O campo slug deve ter no máximo 255 caracteres!"),
       productSituationId: yup.number()
         .typeError("O campo situação do produto deve ser um número!")
         .required("O campo situação do produto é obrigatório!")
@@ -109,9 +116,24 @@ router.post("/products", async (req: Request, res: Response) => {
       return;
     }
 
+    //Gerar o slug em minúsculo e sem acentos/espaços (ex: "Clean Code" -> "clean-code")
+    const slug = slugify(data.slug ?? data.name, { lower: true, strict: true });
+
     const productRepository = AppDataSource.getRepository(Product);
+
+    //Verificar se já existe produto com esse slug
+    const slugExists = await productRepository.findOneBy({ slug: slug });
+
+    if(slugExists) {
+      res.status(400).json({
+        message: "Já existe um produto cadastrado com esse slug!",
+      });
+      return;
+    }
+
     const product = productRepository.create({
       name: data.name,
+      slug: slug,
       productSituation: productSituation,
       productCategory: productCategory,
     });
@@ -147,7 +169,11 @@ router.put("/products/:id", async(req: Request, res: Response) => {
     //Validar os dados recebidos, os campos não enviados permanecem iguais
     const schema = yup.object({
       name: yup.string()
-        .min(3, "O campo nome deve ter no mínimo 3 caracteres!"),
+        .min(3, "O campo nome deve ter no mínimo 3 caracteres!")
+        .max(255, "O campo nome deve ter no máximo 255 caracteres!"),
+      slug: yup.string()
+        .min(3, "O campo slug deve ter no mínimo 3 caracteres!")
+        .max(255, "O campo slug deve ter no máximo 255 caracteres!"),
       productSituationId: yup.number()
         .typeError("O campo situação do produto deve ser um número!")
         .integer("O campo situação do produto deve ser um número inteiro!")
@@ -171,6 +197,24 @@ router.put("/products/:id", async(req: Request, res: Response) => {
         message: "Produto não encontrado!",
       });
       return;
+    }
+
+    //Se foi enviado um novo slug, verificar se ele não pertence a outro produto
+    if(data.slug !== undefined) {
+      const slug = slugify(data.slug, { lower: true, strict: true });
+
+      const slugExists = await productRepository.findOneBy({
+        slug: slug,
+        id: Not(Number(id)),
+      });
+
+      if(slugExists) {
+        res.status(400).json({
+          message: "Já existe um produto cadastrado com esse slug!",
+        });
+        return;
+      }
+      product.slug = slug;
     }
 
     //Se foi enviada uma nova situação, verificar se ela existe

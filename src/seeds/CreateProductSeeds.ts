@@ -32,10 +32,10 @@ export default class CreateProductSeeds {
     }
 
     const productsData = [
-      { name: 'Notebook', productSituation: disponivel, productCategory: eletronicos },
-      { name: 'Smartphone', productSituation: esgotado, productCategory: eletronicos },
-      { name: 'Clean Code', productSituation: disponivel, productCategory: livros },
-      { name: 'Camiseta', productSituation: disponivel, productCategory: roupas },
+      { name: 'Notebook', slug: 'notebook', productSituation: disponivel, productCategory: eletronicos },
+      { name: 'Smartphone', slug: 'smartphone', productSituation: esgotado, productCategory: eletronicos },
+      { name: 'Clean Code', slug: 'clean-code', productSituation: disponivel, productCategory: livros },
+      { name: 'Camiseta', slug: 'camiseta', productSituation: disponivel, productCategory: roupas },
     ];
 
     await productRepository.save(productsData);

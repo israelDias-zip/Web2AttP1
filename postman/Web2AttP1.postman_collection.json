@@ -232,7 +232,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Carlos\",\n  \"email\": \"carlos@email.com\",\n  \"situationId\": 1\n}",
+              "raw": "{\n  \"name\": \"Carlos\",\n  \"email\": \"carlos@email.com\",\n  \"password\": \"carlos123\",\n  \"situationId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -641,7 +641,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Mouse sem fio\",\n  \"productSituationId\": 2,\n  \"productCategoryId\": 1\n}",
+              "raw": "{\n  \"name\": \"Mouse sem fio\",\n  \"slug\": \"mouse-sem-fio\",\n  \"productSituationId\": 2,\n  \"productCategoryId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
