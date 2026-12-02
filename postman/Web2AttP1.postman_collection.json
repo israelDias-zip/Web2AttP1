@@ -33,6 +33,36 @@
       }
     },
     {
+      "name": "Recuperar senha",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/recover-password",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "recover-password"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"israel@email.com\",\n  \"urlRecoverPassword\": \"http://localhost:3000/recover-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "Rotas Genéricas",
       "item": [
         {
