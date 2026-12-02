@@ -1,7 +1,6 @@
 import express, {Request, Response} from 'express';
 import * as yup from 'yup';
 import { Not } from 'typeorm';
-import bcrypt from 'bcryptjs';
 import { verifyToken } from '../middlewares/authMiddleware';
 import { User } from '../entity/Users';
 import { Situation } from '../entity/Situations';
@@ -114,13 +113,11 @@ router.post("/users", async (req: Request, res: Response) => {
       return;
     }
 
-    //Criptografar a senha antes de salvar (10 é o custo do hash)
-    const passwordHash = await bcrypt.hash(data.password, 10);
-
+    //A senha é criptografada pela própria entidade (hashPassword) antes de salvar
     const user = userRepository.create({
       name: data.name,
       email: data.email,
-      password: passwordHash,
+      password: data.password,
       situation: situation,
     });
     await userRepository.save(user);
@@ -261,8 +258,8 @@ router.put("/users-password/:id", async(req: Request, res: Response) => {
       return;
     }
 
-    //Criptografar a nova senha antes de salvar
-    user.password = await bcrypt.hash(data.password, 10);
+    //A entidade criptografa a nova senha no save
+    user.password = data.password;
 
     await userRepository.save(user);
 

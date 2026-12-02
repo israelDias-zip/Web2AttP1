@@ -147,4 +147,127 @@ router.post("/recover-password", async (req: Request, res: Response) => {
   }
 });
 
+// Validar a chave de recuperação de senha (usada quando o usuário abre o link do e-mail)
+// POST http://localhost:8080/validate-recover-password
+// Corpo da requisição (JSON):
+// {
+//   "email": "israel@email.com",
+//   "recoverPassword": "chave recebida no e-mail"
+// }
+router.post("/validate-recover-password", async (req: Request, res: Response) => {
+  try {
+    const data = req.body;
+
+    //Validar os dados recebidos
+    const schema = yup.object({
+      email: yup.string()
+        .required("O campo e-mail é obrigatório!")
+        .email("O campo e-mail deve ser um e-mail válido!"),
+      recoverPassword: yup.string()
+        .required("A chave de recuperação é obrigatória!"),
+    });
+
+    await schema.validate(data, { abortEarly: false });
+
+    //A chave só é válida se pertencer a esse e-mail
+    const userRepository = AppDataSource.getRepository(User);
+    const user = await userRepository.findOneBy({
+      email: data.email,
+      recoverPassword: data.recoverPassword,
+    });
+
+    if(!user) {
+      res.status(400).json({
+        message: "A chave de recuperação de senha é inválida!",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      message: "A chave de recuperação de senha é válida!",
+    });
+
+  } catch (error) {
+    //Retornar os erros de validação do yup
+    if (error instanceof yup.ValidationError) {
+      res.status(400).json({
+        message: error.errors,
+      });
+      return;
+    }
+
+    res.status(500).json({
+      message: "Erro ao validar a chave de recuperação de senha!",
+    });
+    return;
+  }
+});
+
+// Cadastrar a nova senha usando a chave de recuperação
+// PUT http://localhost:8080/update-password
+// Corpo da requisição (JSON):
+// {
+//   "email": "israel@email.com",
+//   "recoverPassword": "chave recebida no e-mail",
+//   "password": "novaSenha123"
+// }
+router.put("/update-password", async (req: Request, res: Response) => {
+  try {
+    const data = req.body;
+
+    //Validar os dados recebidos
+    const schema = yup.object({
+      email: yup.string()
+        .required("O campo e-mail é obrigatório!")
+        .email("O campo e-mail deve ser um e-mail válido!"),
+      recoverPassword: yup.string()
+        .required("A chave de recuperação é obrigatória!"),
+      password: yup.string()
+        .required("O campo senha é obrigatório!")
+        .min(6, "O campo senha deve ter no mínimo 6 caracteres!"),
+    });
+
+    await schema.validate(data, { abortEarly: false });
+
+    const userRepository = AppDataSource.getRepository(User);
+    const user = await userRepository.findOneBy({
+      email: data.email,
+      recoverPassword: data.recoverPassword,
+    });
+
+    if(!user) {
+      res.status(400).json({
+        message: "A chave de recuperação de senha é inválida!",
+      });
+      return;
+    }
+
+    //Apagar a chave para que o mesmo link não possa ser usado de novo
+    user.recoverPassword = null;
+
+    //A entidade criptografa a nova senha no save
+    user.password = data.password;
+
+    await userRepository.save(user);
+
+    res.status(200).json({
+      message: "Senha atualizada com sucesso!",
+    });
+
+  } catch (error) {
+    //Retornar os erros de validação do yup
+    if (error instanceof yup.ValidationError) {
+      res.status(400).json({
+        message: error.errors,
+      });
+      return;
+    }
+
+    res.status(500).json({
+      message: "Erro ao atualizar a senha!",
+    });
+    return;
+  }
+});
+
 export default router;

@@ -63,6 +63,66 @@
       }
     },
     {
+      "name": "Validar chave de recuperação",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/validate-recover-password",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "validate-recover-password"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"israel@email.com\",\n  \"recoverPassword\": \"cole_a_chave_do_email\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Atualizar senha pela chave",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/update-password",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "update-password"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"israel@email.com\",\n  \"recoverPassword\": \"cole_a_chave_do_email\",\n  \"password\": \"novaSenha123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "Rotas Genéricas",
       "item": [
         {
