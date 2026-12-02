@@ -5,16 +5,30 @@
   },
   "item": [
     {
-      "name": "Home (login)",
+      "name": "Autenticação (login)",
       "request": {
-        "method": "GET",
-        "header": [],
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "url": {
           "raw": "{{baseUrl}}/",
           "host": [
             "{{baseUrl}}"
           ],
           "path": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"israel@email.com\",\n  \"password\": \"israel123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       }
     },
