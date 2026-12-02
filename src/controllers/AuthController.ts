@@ -1,6 +1,7 @@
 import express, {Request, Response} from 'express';
 import * as yup from 'yup';
 import crypto from 'crypto';
+import nodemailer from 'nodemailer';
 import { AuthService } from '../services/authService';
 import { AppDataSource } from '../data-source';
 import { User } from '../entity/Users';
@@ -51,7 +52,7 @@ router.post("/", async (req: Request, res: Response) => {
 //   "email": "israel@email.com",
 //   "urlRecoverPassword": "http://localhost:3000/recover-password"
 // }
-// Gera uma chave única para o usuário e devolve o link para ele trocar a senha
+// Gera uma chave única para o usuário e envia por e-mail o link para ele trocar a senha
 router.post("/recover-password", async (req: Request, res: Response) => {
   try {
     const data = req.body;
@@ -86,9 +87,48 @@ router.post("/recover-password", async (req: Request, res: Response) => {
     //Montar o link que o usuário vai usar para cadastrar a nova senha
     const link = `${data.urlRecoverPassword}?email=${encodeURIComponent(user.email)}&key=${user.recoverPassword}`;
 
+    //Conexão com o servidor de e-mail (dados ficam no .env)
+    const transporter = nodemailer.createTransport({
+      host: process.env.EMAIL_HOST,
+      port: Number(process.env.EMAIL_PORT),
+      secure: false,
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+
+    //Conteúdo do e-mail, em texto puro e em HTML
+    const messageContent = {
+      from: process.env.EMAIL_FROM,
+      to: user.email,
+      subject: "Recuperar senha",
+      text: `Olá, ${user.name}!\n\n` +
+        `Recebemos uma solicitação para alterar a sua senha.\n` +
+        `Para cadastrar uma nova senha, acesse o link abaixo:\n\n${link}\n\n` +
+        `Se você não pediu a alteração, pode ignorar este e-mail.\n\n` +
+        `${process.env.APP_NAME}`,
+      html: `Olá, ${user.name}!<br><br>` +
+        `Recebemos uma solicitação para alterar a sua senha.<br>` +
+        `Para cadastrar uma nova senha, clique no link abaixo ou copie e cole no navegador:<br><br>` +
+        `<a href="${link}">${link}</a><br><br>` +
+        `Se você não pediu a alteração, pode ignorar este e-mail.<br><br>` +
+        `${process.env.APP_NAME}`,
+    };
+
+    try {
+      await transporter.sendMail(messageContent);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({
+        message: `E-mail não enviado, tente novamente ou entre em contato pelo e-mail ${process.env.EMAIL_ADM}`,
+      });
+      return;
+    }
+
+    //O link não vai mais na resposta, só no e-mail do usuário
     res.status(200).json({
-      message: "Link para recuperar a senha gerado com sucesso!",
-      urlRecoverPassword: link,
+      message: "E-mail enviado, verifique sua caixa de entrada!",
     });
 
   } catch (error) {
