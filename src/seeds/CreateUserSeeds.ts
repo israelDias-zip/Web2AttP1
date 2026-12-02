@@ -1,6 +1,7 @@
 import {DataSource} from 'typeorm'
 import { User } from '../entity/Users';
 import { Situation } from '../entity/Situations';
+import bcrypt from 'bcryptjs';
 
 export default class CreateUserSeeds {
 
@@ -27,10 +28,10 @@ export default class CreateUserSeeds {
     }
 
     const usersData = [
-      { name: 'Israel', email: 'israel@email.com', password: 'israel123', situation: ativo },
-      { name: 'Maria', email: 'maria@email.com', password: 'maria123', situation: ativo },
-      { name: 'João', email: 'joao@email.com', password: 'joao123', situation: inativo },
-      { name: 'Ana', email: 'ana@email.com', password: 'ana12345', situation: pendente },
+      { name: 'Israel', email: 'israel@email.com', password: await bcrypt.hash('israel123', 10), situation: ativo },
+      { name: 'Maria', email: 'maria@email.com', password: await bcrypt.hash('maria123', 10), situation: ativo },
+      { name: 'João', email: 'joao@email.com', password: await bcrypt.hash('joao123', 10), situation: inativo },
+      { name: 'Ana', email: 'ana@email.com', password: await bcrypt.hash('ana12345', 10), situation: pendente },
     ];
 
     await userRepository.save(usersData);

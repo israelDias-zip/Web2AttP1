@@ -273,6 +273,37 @@
           }
         },
         {
+          "name": "Editar senha do usuário",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users-password/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users-password",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"novaSenha123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Deletar usuário",
           "request": {
             "method": "DELETE",
