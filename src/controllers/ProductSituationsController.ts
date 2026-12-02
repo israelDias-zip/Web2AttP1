@@ -1,5 +1,6 @@
 import express, {Request, Response} from 'express';
 import * as yup from 'yup';
+import { Not } from 'typeorm';
 import { ProductSituation } from '../entity/ProductSituations';
 import { AppDataSource } from '../data-source';
 import { PaginationService } from '../services/paginationService';
@@ -73,6 +74,17 @@ router.post("/product-situations", async (req: Request, res: Response) => {
     await schema.validate(data, { abortEarly: false });
 
     const productSituationRepository = AppDataSource.getRepository(ProductSituation);
+
+    //Verificar se o nome já está cadastrado
+    const productSituationExists = await productSituationRepository.findOneBy({ name: data.name });
+
+    if(productSituationExists) {
+      res.status(400).json({
+        message: "Já existe uma situação de produto cadastrada com esse nome!",
+      });
+      return;
+    }
+
     const productSituation = productSituationRepository.create({ name: data.name });
     await productSituationRepository.save(productSituation);
 
@@ -118,6 +130,19 @@ router.put("/product-situations/:id", async(req: Request, res: Response) => {
     if(!productSituation) {
       res.status(404).json({
         message: "Situação de produto não encontrada!",
+      });
+      return;
+    }
+
+    //Verificar se outra situação de produto já usa esse nome
+    const productSituationExists = await productSituationRepository.findOneBy({
+      name: data.name,
+      id: Not(Number(id)),
+    });
+
+    if(productSituationExists) {
+      res.status(400).json({
+        message: "Já existe uma situação de produto cadastrada com esse nome!",
       });
       return;
     }

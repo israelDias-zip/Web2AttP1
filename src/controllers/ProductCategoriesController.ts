@@ -1,5 +1,6 @@
 import express, {Request, Response} from 'express';
 import * as yup from 'yup';
+import { Not } from 'typeorm';
 import { ProductCategory } from '../entity/ProductCategories';
 import { AppDataSource } from '../data-source';
 import { PaginationService } from '../services/paginationService';
@@ -73,6 +74,17 @@ router.post("/product-categories", async (req: Request, res: Response) => {
     await schema.validate(data, { abortEarly: false });
 
     const productCategoryRepository = AppDataSource.getRepository(ProductCategory);
+
+    //Verificar se a categoria já foi cadastrada
+    const productCategoryExists = await productCategoryRepository.findOneBy({ name: data.name });
+
+    if(productCategoryExists) {
+      res.status(400).json({
+        message: "Já existe uma categoria de produto cadastrada com esse nome!",
+      });
+      return;
+    }
+
     const productCategory = productCategoryRepository.create({ name: data.name });
     await productCategoryRepository.save(productCategory);
 
@@ -118,6 +130,19 @@ router.put("/product-categories/:id", async(req: Request, res: Response) => {
     if(!productCategory) {
       res.status(404).json({
         message: "Categoria de produto não encontrada!",
+      });
+      return;
+    }
+
+    //Verificar se outra categoria já usa esse nome
+    const productCategoryExists = await productCategoryRepository.findOneBy({
+      name: data.name,
+      id: Not(Number(id)),
+    });
+
+    if(productCategoryExists) {
+      res.status(400).json({
+        message: "Já existe uma categoria de produto cadastrada com esse nome!",
       });
       return;
     }

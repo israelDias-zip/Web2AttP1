@@ -1,5 +1,6 @@
 import express, {Request, Response} from 'express';
 import * as yup from 'yup';
+import { Not } from 'typeorm';
 import { User } from '../entity/Users';
 import { Situation } from '../entity/Situations';
 import { AppDataSource } from '../data-source';
@@ -96,6 +97,17 @@ router.post("/users", async (req: Request, res: Response) => {
     }
 
     const userRepository = AppDataSource.getRepository(User);
+
+    //Verificar se o e-mail já está sendo usado por outro usuário
+    const emailExists = await userRepository.findOneBy({ email: data.email });
+
+    if(emailExists) {
+      res.status(400).json({
+        message: "Este e-mail já está cadastrado!",
+      });
+      return;
+    }
+
     const user = userRepository.create({
       name: data.name,
       email: data.email,
@@ -155,6 +167,21 @@ router.put("/users/:id", async(req: Request, res: Response) => {
         message: "Usuário não encontrado!",
       });
       return;
+    }
+
+    //Se foi enviado um novo e-mail, verificar se ele não pertence a outro usuário
+    if(data.email !== undefined) {
+      const emailExists = await userRepository.findOneBy({
+        email: data.email,
+        id: Not(Number(id)),
+      });
+
+      if(emailExists) {
+        res.status(400).json({
+          message: "Este e-mail já está cadastrado!",
+        });
+        return;
+      }
     }
 
     //Se foi enviada uma nova situação, verificar se ela existe

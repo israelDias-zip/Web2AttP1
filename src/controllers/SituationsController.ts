@@ -1,5 +1,6 @@
 import express, {Request, Response} from 'express';
 import * as yup from 'yup';
+import { Not } from 'typeorm';
 import { Situation } from '../entity/Situations';
 import { AppDataSource } from '../data-source';
 import { PaginationService } from '../services/paginationService';
@@ -73,6 +74,17 @@ router.post("/situations", async (req: Request, res: Response) => {
     await schema.validate(data, { abortEarly: false });
 
     const situationRepository = AppDataSource.getRepository(Situation);
+
+    //Verificar se já existe uma situação com o mesmo nome
+    const situationExists = await situationRepository.findOneBy({ nameSituation: data.nameSituation });
+
+    if(situationExists) {
+      res.status(400).json({
+        message: "Já existe uma situação cadastrada com esse nome!",
+      });
+      return;
+    }
+
     const situation = situationRepository.create({ nameSituation: data.nameSituation });
     await situationRepository.save(situation);
 
@@ -122,7 +134,20 @@ router.put("/situations/:id", async(req: Request, res: Response) => {
         return;
       }
 
-     // Atualizar os dados da situação 
+     //Verificar se o nome já pertence a outra situação (ignorando a que está sendo editada)
+     const situationExists = await situationRepository.findOneBy({
+      nameSituation: data.nameSituation,
+      id: Not(Number(id)),
+     });
+
+     if(situationExists) {
+      res.status(400).json({
+        message: "Já existe uma situação cadastrada com esse nome!",
+      });
+      return;
+     }
+
+     // Atualizar os dados da situação
      situationRepository.merge(situations, data);
 
      //salvar as alterações no banco de dados
