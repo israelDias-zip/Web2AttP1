@@ -13,6 +13,21 @@ export class Product {
   @Column({ unique: true })
   slug!: string;
 
+  @Column({ type: 'longtext' })
+  description!: string;
+
+  //O MySQL devolve decimal como texto, por isso o transformer converte para número
+  @Column({
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    transformer: {
+      to: (value: number) => value,
+      from: (value: string) => Number(value),
+    },
+  })
+  price!: number;
+
   @ManyToOne(() => ProductSituation, (productSituation) => productSituation.products)
   @JoinColumn({ name: 'productSituationId' })
   productSituation!: ProductSituation;

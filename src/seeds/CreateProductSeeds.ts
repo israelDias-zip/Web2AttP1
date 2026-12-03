@@ -32,10 +32,10 @@ export default class CreateProductSeeds {
     }
 
     const productsData = [
-      { name: 'Notebook', slug: 'notebook', productSituation: disponivel, productCategory: eletronicos },
-      { name: 'Smartphone', slug: 'smartphone', productSituation: esgotado, productCategory: eletronicos },
-      { name: 'Clean Code', slug: 'clean-code', productSituation: disponivel, productCategory: livros },
-      { name: 'Camiseta', slug: 'camiseta', productSituation: disponivel, productCategory: roupas },
+      { name: 'Notebook', slug: 'notebook', description: 'Notebook 15.6 polegadas, 16GB de RAM e SSD de 512GB', price: 3899.90, productSituation: disponivel, productCategory: eletronicos },
+      { name: 'Smartphone', slug: 'smartphone', description: 'Smartphone com tela de 6.5 polegadas e 128GB de armazenamento', price: 1499.00, productSituation: esgotado, productCategory: eletronicos },
+      { name: 'Clean Code', slug: 'clean-code', description: 'Livro sobre boas práticas de programação', price: 89.90, productSituation: disponivel, productCategory: livros },
+      { name: 'Camiseta', slug: 'camiseta', description: 'Camiseta de algodão, tamanho M', price: 49.90, productSituation: disponivel, productCategory: roupas },
     ];
 
     await productRepository.save(productsData);

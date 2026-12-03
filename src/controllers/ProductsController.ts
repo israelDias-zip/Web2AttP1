@@ -80,6 +80,14 @@ router.post("/products", async (req: Request, res: Response) => {
       slug: yup.string()
         .min(3, "O campo slug deve ter no mínimo 3 caracteres!")
         .max(255, "O campo slug deve ter no máximo 255 caracteres!"),
+      description: yup.string()
+        .required("O campo descrição é obrigatório!")
+        .min(3, "O campo descrição deve ter no mínimo 3 caracteres!"),
+      price: yup.number()
+        .typeError("O campo preço deve ser um número!")
+        .required("O campo preço é obrigatório!")
+        .min(0, "O campo preço não pode ser negativo!")
+        .max(99999999.99, "O campo preço deve ser no máximo 99999999.99!"),
       productSituationId: yup.number()
         .typeError("O campo situação do produto deve ser um número!")
         .required("O campo situação do produto é obrigatório!")
@@ -134,6 +142,9 @@ router.post("/products", async (req: Request, res: Response) => {
     const product = productRepository.create({
       name: data.name,
       slug: slug,
+      description: data.description,
+      //Arredonda para 2 casas, que é o que a coluna guarda
+      price: Number(Number(data.price).toFixed(2)),
       productSituation: productSituation,
       productCategory: productCategory,
     });
@@ -174,6 +185,12 @@ router.put("/products/:id", async(req: Request, res: Response) => {
       slug: yup.string()
         .min(3, "O campo slug deve ter no mínimo 3 caracteres!")
         .max(255, "O campo slug deve ter no máximo 255 caracteres!"),
+      description: yup.string()
+        .min(3, "O campo descrição deve ter no mínimo 3 caracteres!"),
+      price: yup.number()
+        .typeError("O campo preço deve ser um número!")
+        .min(0, "O campo preço não pode ser negativo!")
+        .max(99999999.99, "O campo preço deve ser no máximo 99999999.99!"),
       productSituationId: yup.number()
         .typeError("O campo situação do produto deve ser um número!")
         .integer("O campo situação do produto deve ser um número inteiro!")
@@ -246,7 +263,11 @@ router.put("/products/:id", async(req: Request, res: Response) => {
     }
 
     // Atualizar os dados do produto
-    productRepository.merge(product, { name: data.name });
+    productRepository.merge(product, { name: data.name, description: data.description });
+
+    if(data.price !== undefined) {
+      product.price = Number(Number(data.price).toFixed(2));
+    }
 
     //salvar as alterações no banco de dados
     const updatedProduct = await productRepository.save(product);

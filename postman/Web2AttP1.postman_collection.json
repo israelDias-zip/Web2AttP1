@@ -821,7 +821,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Mouse\",\n  \"productSituationId\": 1,\n  \"productCategoryId\": 1\n}",
+              "raw": "{\n  \"name\": \"Mouse\",\n  \"description\": \"Mouse óptico com fio USB\",\n  \"price\": 59.90,\n  \"productSituationId\": 1,\n  \"productCategoryId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -852,7 +852,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Mouse sem fio\",\n  \"slug\": \"mouse-sem-fio\",\n  \"productSituationId\": 2,\n  \"productCategoryId\": 1\n}",
+              "raw": "{\n  \"name\": \"Mouse sem fio\",\n  \"slug\": \"mouse-sem-fio\",\n  \"description\": \"Mouse sem fio com receptor USB\",\n  \"price\": 79.90,\n  \"productSituationId\": 2,\n  \"productCategoryId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
