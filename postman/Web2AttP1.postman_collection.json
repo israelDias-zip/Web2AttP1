@@ -33,6 +33,62 @@
       }
     },
     {
+      "name": "Validar token",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/validate-token",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "validate-token"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cadastrar novo usuário (público)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/new-user",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "new-user"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Carlos\",\n  \"email\": \"carlos@email.com\",\n  \"password\": \"carlos123\",\n  \"situationId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "Recuperar senha",
       "request": {
         "method": "POST",
@@ -328,6 +384,16 @@
         {
           "name": "Criar usuário",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "POST",
             "header": [
               {

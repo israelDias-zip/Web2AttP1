@@ -66,7 +66,8 @@ router.get("/users/:id", async(req: Request, res: Response) => {
 });
 
 // Criar usuário
-router.post("/users", async (req: Request, res: Response) => {
+//Rota restrita: cadastro feito por quem já está logado. O cadastro público fica em /new-user
+router.post("/users", verifyToken, async (req: Request, res: Response) => {
   try {
     const data = req.body;
 

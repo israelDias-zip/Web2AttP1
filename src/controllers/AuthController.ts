@@ -3,8 +3,10 @@ import * as yup from 'yup';
 import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { AuthService } from '../services/authService';
+import { verifyToken, AuthRequest } from '../middlewares/authMiddleware';
 import { AppDataSource } from '../data-source';
 import { User } from '../entity/Users';
+import { Situation } from '../entity/Situations';
 
 const router = express.Router();
 
@@ -42,6 +44,102 @@ router.post("/", async (req: Request, res: Response) => {
       message: error.message || "Erro ao realizar login!",
     });
     return;
+  }
+});
+
+// Verificar se o token do usuário ainda é válido
+// GET http://localhost:8080/validate-token
+// Cabeçalho: Authorization: Bearer <token>
+router.get("/validate-token", verifyToken, async (req: AuthRequest, res: Response) => {
+  //Se chegou aqui o middleware já validou o token
+  res.status(200).json({
+    message: "Token válido!",
+    userId: req.user?.id,
+  });
+});
+
+// Cadastro de novo usuário pela tela de login (rota pública, não precisa de token)
+// POST http://localhost:8080/new-user
+// Corpo da requisição (JSON):
+// {
+//   "name": "Carlos",
+//   "email": "carlos@email.com",
+//   "password": "carlos123",
+//   "situationId": 1
+// }
+router.post("/new-user", async (req: Request, res: Response) => {
+  try {
+    const data = req.body;
+
+    //Validar os dados recebidos
+    const schema = yup.object({
+      name: yup.string()
+        .required("O campo nome é obrigatório!")
+        .min(3, "O campo nome deve ter no mínimo 3 caracteres!"),
+      email: yup.string()
+        .required("O campo e-mail é obrigatório!")
+        .email("O campo e-mail deve ser um e-mail válido!"),
+      password: yup.string()
+        .required("O campo senha é obrigatório!")
+        .min(6, "O campo senha deve ter no mínimo 6 caracteres!"),
+      situationId: yup.number()
+        .typeError("O campo situação deve ser um número!")
+        .required("O campo situação é obrigatório!")
+        .integer("O campo situação deve ser um número inteiro!")
+        .positive("O campo situação deve ser um número positivo!"),
+    });
+
+    await schema.validate(data, { abortEarly: false });
+
+    //Verificar se a situação informada existe
+    const situationRepository = AppDataSource.getRepository(Situation);
+    const situation = await situationRepository.findOneBy({id: Number(data.situationId)});
+
+    if(!situation) {
+      res.status(404).json({
+        message: "Situação não encontrada!",
+      });
+      return;
+    }
+
+    const userRepository = AppDataSource.getRepository(User);
+
+    //Verificar se o e-mail já está sendo usado por outro usuário
+    const emailExists = await userRepository.findOneBy({ email: data.email });
+
+    if(emailExists) {
+      res.status(400).json({
+        message: "Este e-mail já está cadastrado!",
+      });
+      return;
+    }
+
+    //A senha é criptografada pela própria entidade (hashPassword) antes de salvar
+    const user = userRepository.create({
+      name: data.name,
+      email: data.email,
+      password: data.password,
+      situation: situation,
+    });
+    await userRepository.save(user);
+
+    res.status(201).json({
+      message: "Usuário cadastrado com sucesso!",
+      user: user,
+    });
+  } catch (error) {
+    //Retornar os erros de validação do yup
+    if (error instanceof yup.ValidationError) {
+      res.status(400).json({
+        message: error.errors,
+      });
+      return;
+    }
+
+    console.log(error);
+    res.status(500).json({
+      message: "Erro ao cadastrar usuário!",
+    });
   }
 });
 
